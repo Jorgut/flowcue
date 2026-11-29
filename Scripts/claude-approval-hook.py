@@ -106,7 +106,13 @@ def main():
         if status == "denied":
             emit("deny", "FlowCue: denied on phone")
         time.sleep(1.5)
-    # 超时按允许处理，保持原有行为
+    # 超时按允许处理，保持原有行为；同时把自己的 pending 记录标记为过期，
+    # 否则 FlowCue 会一直显示一条已经没有等待者的审批。
+    try:
+        call(f"/v1/approvals/{approval_id}/decide", {"decision": "expire"})
+        log(f"timeout; marked {approval_id} expired")
+    except Exception as error:
+        log(f"timeout cleanup failed: {error}")
     return
 
 

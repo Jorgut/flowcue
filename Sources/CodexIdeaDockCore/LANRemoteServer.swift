@@ -208,6 +208,12 @@ public final class LANRemoteServer {
     private var agentSummaryCacheAt: Date?
     private var agentSummaryTask: Task<[RemoteAgentInfo], Never>?
     /// 来自 Claude hooks 等外部通道的审批请求（DSH 走桥接，不在这里）。
+    /// Claude hooks fail open after 90s; keep a longer grace period so a
+    /// pending record cannot outlive its hook and accumulate forever.
+    private static let externalApprovalTTL: TimeInterval = 180
+    /// Resolved records stay briefly so the hook can observe the decision.
+    private static let externalApprovalResolvedTTL: TimeInterval = 300
+
     private struct ExternalApproval {
         let id: String
         let agent: String
@@ -407,11 +413,20 @@ public final class LANRemoteServer {
         return (status, Data(raw[separator.upperBound...]))
     }
 
+    private func pruneExternalApprovals(now: Date = Date()) {
+        externalApprovals.removeAll { item in
+            let age = now.timeIntervalSince(item.createdAt)
+            if item.status == "pending" { return age > Self.externalApprovalTTL }
+            return age > Self.externalApprovalResolvedTTL
+        }
+    }
+
     private func externalApprovalResponse(index: Int, decision: String) -> Data {
         let status: String
         switch decision {
         case "allow", "allowed-once": status = "approved"
         case "deny", "rejected": status = "denied"
+        case "expire", "expired", "cancel", "cancelled": status = "expired"
         default: return Self.response(status: 400, body: Data("{}".utf8))
         }
         let current = externalApprovals[index].status
@@ -814,6 +829,7 @@ public final class LANRemoteServer {
                   !payload.title.isEmpty else {
                 return Self.response(status: 400, body: Data("{}".utf8))
             }
+            pruneExternalApprovals()
             let id = UUID().uuidString
             externalApprovals.append(ExternalApproval(
                 id: id,
@@ -830,6 +846,7 @@ public final class LANRemoteServer {
             return Self.response(status: 500, body: Data("{}".utf8))
 
         case ("GET", let path) where path.hasPrefix("/v1/approvals/"):
+            pruneExternalApprovals()
             let id = String(path.dropFirst("/v1/approvals/".count))
             guard let item = externalApprovals.first(where: { $0.id == id }) else {
                 return Self.response(status: 404, body: Data("{}".utf8))
@@ -837,6 +854,7 @@ public final class LANRemoteServer {
             return Self.response(status: 200, body: (try? JSONEncoder().encode(["status": item.status])) ?? Data("{}".utf8))
 
         case ("POST", let path) where path.hasPrefix("/v1/approvals/") && path.hasSuffix("/decide"):
+            pruneExternalApprovals()
             let id = String(path.dropFirst("/v1/approvals/".count).dropLast("/decide".count))
             struct Decide: Decodable { let decision: String }
             guard let payload = try? JSONDecoder().decode(Decide.self, from: request.body),
@@ -851,6 +869,7 @@ public final class LANRemoteServer {
                 let pending: [DSHRemoteApproval]
             }
             // 外部通道（Claude hooks 等）的待审也并进来，手机端一套 UI 处理。
+            pruneExternalApprovals()
             let external = externalApprovals
                 .filter { $0.status == "pending" }
                 .map { item in
