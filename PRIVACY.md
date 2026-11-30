@@ -1,42 +1,29 @@
-# Privacy Policy
+# FlowCue Privacy Policy
 
-Effective date: September 22, 2026
+Effective date: November 30, 2026
 
-FlowCue is a local macOS utility distributed as a GitHub download and as a sandboxed Mac App Store build. It does not require a FlowCue account and does not include advertising, analytics, tracking, crash-reporting services, or third-party SDKs.
+FlowCue is a local-first app for capturing ideas and continuing work with coding agents. It does not require a FlowCue account, and there is no FlowCue advertising, analytics, tracking, or crash-reporting SDK.
 
-## Data stored on the Mac
+## What stays on your device
 
-FlowCue stores the following information locally:
+Ideas, drafts, edits, archive state, local settings, and local diagnostics are stored on your iPhone and, when you use the Mac app, on your Mac. Deleting an idea or clearing local data removes the local copy. A copy already sent to an agent remains in that agent's own history and is governed by that agent's terms.
 
-- idea and draft text;
-- Codex task identifiers and titles selected as sources or destinations in the GitHub download build;
-- capture, archive, delivery, and error status;
-- timestamps and locally pinned task preferences.
+## iCloud and remote continuation
 
-The GitHub download build stores its main database under `~/Library/Application Support/CodexIdeaDock.store`. The Mac App Store build stores the same database inside its App Sandbox container. A short-lived draft recovery buffer is stored in the app's local preferences. This information is not synced by FlowCue.
+If you enable iCloud sync, your notes use Apple's CloudKit private database under your Apple Account. FlowCue does not operate a public content server for your notes. If you pair a Mac for remote continuation, the remote mailbox is end-to-end encrypted with keys held by your devices; the relay forwards ciphertext and pairing metadata, not readable idea or conversation content. Apple's iCloud terms and privacy policy also apply.
 
-## Codex interaction
+## Photos, microphone and notifications
 
-The GitHub download build reads the task list from the Codex App Server running on the same Mac. It does not read or modify the Codex database or conversation files directly.
+FlowCue only accesses photos you explicitly choose in the system picker and only attaches them to a message you send. Dictation uses the iOS speech service; FlowCue does not keep the audio recording. Notifications use Apple Push Notification service and a device token; you can disable them in iOS Settings. Local-network access is used only to discover and pair with your Mac.
 
-The GitHub download build sends idea text to the local Codex CLI only after the user explicitly chooses **Queue to Codex**. The Codex CLI and the service configured for it may then process or transmit that text under their own settings and privacy terms.
+## Agent services
 
-The Mac App Store build does not run the Codex CLI or connect to the Codex App Server. Only after the user explicitly chooses **Copy and Open Codex** does it place the selected idea on the local system clipboard and ask macOS to open Codex. FlowCue does not independently upload ideas to a FlowCue server.
+Codex, Claude Code, DeepSeek Harness and other agents are separate products. When you connect one, the agent and its provider process your prompts under their own terms and privacy policies. FlowCue does not sell or share your content with advertisers.
 
-Because the current Codex CLI accepts queued text through a command-line argument, the text can be briefly visible in the local process argument list while the queue command is running. FlowCue does not write that argument to its logs or delivery diagnostics.
+## Diagnostics and retention
 
-## Diagnostics
+FlowCue stores fixed error categories, status codes and timestamps needed to show delivery state. It does not intentionally log raw prompts, API keys, or agent output. Local data remains until you delete it or remove the app.
 
-FlowCue stores only fixed error categories, exit codes, and timestamps needed to show delivery status. It does not persist raw Codex CLI error output or idea text as diagnostic logs.
+## Contact
 
-## Permissions
-
-FlowCue does not request microphone, camera, location, contacts, accessibility, automation, or tracking permission. macOS system dictation is provided by the operating system and is not integrated through a FlowCue API.
-
-## Third parties
-
-FlowCue has no advertising or analytics partners. Use of Codex is governed separately by the terms and privacy practices applicable to the user's Codex installation and account.
-
-## Questions
-
-For privacy questions, open an issue in the [FlowCue GitHub repository](https://github.com/Jorgut/flowcue/issues). Do not include idea text, task identifiers, credentials, or other sensitive information in a public issue. Security-sensitive reports should follow [SECURITY.md](SECURITY.md).
+For privacy questions, open an issue at https://github.com/Jorgut/flowcue/issues. Do not include private idea text, credentials, or agent logs in a public issue.
