@@ -11,6 +11,7 @@ import Speech
 import AVFoundation
 import PhotosUI
 import ImageIO
+import SafariServices
 
 // MARK: - Product identity
 
@@ -21,6 +22,39 @@ enum FlowCueProduct {
     static let privacyURL = URL(string: "https://github.com/Jorgut/flowcue/blob/main/PRIVACY.md")!
     static let termsURL = URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!
     static let manageSubscriptionsURL = URL(string: "https://apps.apple.com/account/subscriptions")!
+}
+
+private enum LegalDocument: String, Identifiable, CaseIterable {
+    case privacy, terms
+
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .privacy: return "Privacy Policy"
+        case .terms: return "Terms of Use"
+        }
+    }
+    var url: URL {
+        switch self {
+        case .privacy: return FlowCueProduct.privacyURL
+        case .terms: return FlowCueProduct.termsURL
+        }
+    }
+}
+
+/// Apple's in-app browser. Keeping legal documents inside FlowCue avoids
+/// kicking the user out to Safari and gives a clear Done affordance.
+private struct LegalSafariView: UIViewControllerRepresentable {
+    let url: URL
+
+    func makeUIViewController(context: Context) -> SFSafariViewController {
+        let controller = SFSafariViewController(url: url)
+        controller.preferredControlTintColor = UIColor(FlowCueTheme.accent)
+        controller.dismissButtonStyle = .done
+        return controller
+    }
+
+    func updateUIViewController(_ uiViewController: SFSafariViewController, context: Context) {}
 }
 
 private enum FlowCueTheme {
@@ -8497,6 +8531,8 @@ private struct MeView: View {
 
     private var settingsRows: some View {
         VStack(spacing: 0) {
+            MeSectionHeader(title: "CONNECTION")
+
             HStack(spacing: 8) {
                 Text("Sync to iCloud")
                     .flowCueFont(13, relativeTo: .subheadline)
@@ -8524,7 +8560,7 @@ private struct MeView: View {
             }
             .buttonStyle(.plain)
 
-            divider
+            MeSectionHeader(title: "PREFERENCES")
 
             Button {
                 showingAppearance = true
@@ -8548,7 +8584,7 @@ private struct MeView: View {
             }
             .buttonStyle(.plain)
 
-            divider
+            MeSectionHeader(title: "LIBRARY")
 
             NavigationLink {
                 ArchiveView(store: store, remoteController: remoteController)
@@ -8569,7 +8605,7 @@ private struct MeView: View {
             }
             .buttonStyle(.plain)
 
-            divider
+            MeSectionHeader(title: "ABOUT")
 
             NavigationLink {
                 AboutView(showOnboarding: showOnboarding)
@@ -8644,6 +8680,21 @@ private struct MeView: View {
         )
     }
 
+}
+
+private struct MeSectionHeader: View {
+    let title: String
+
+    var body: some View {
+        Text(title)
+            .flowCueFont(9.5, relativeTo: .caption2, weight: .semibold)
+            .tracking(1.2)
+            .foregroundStyle(FlowCueTheme.textTertiary)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.top, 18)
+            .padding(.bottom, 6)
+            .accessibilityAddTraits(.isHeader)
+    }
 }
 
 private struct MeStatCard: View {
@@ -8721,6 +8772,7 @@ private struct SettingsView: View {
     @State private var showingLanguage = false
     @State private var showingAbout = false
     @State private var showingFeedback = false
+    @State private var legalDocument: LegalDocument?
     @State private var showingClearCache = false
     @State private var diagnosticsCopied = false
     @State private var syncNowWorking = false
@@ -8860,9 +8912,9 @@ private struct SettingsView: View {
                 section("ABOUT") {
                     SettingsValueRow(title: "Version", value: versionString)
                     divider
-                    SettingsLinkRow(title: "Privacy Policy", destination: FlowCueProduct.privacyURL)
+                    SettingsLegalRow(title: "Privacy Policy", document: .privacy) { legalDocument = $0 }
                     divider
-                    SettingsLinkRow(title: "Terms of Use", destination: FlowCueProduct.termsURL)
+                    SettingsLegalRow(title: "Terms of Use", document: .terms) { legalDocument = $0 }
                     divider
                     Button {
                         showingFeedback = true
@@ -8892,6 +8944,10 @@ private struct SettingsView: View {
             LanguageSheet(language: $language)
                 .presentationDetents([.medium])
                 .presentationDragIndicator(.visible)
+        }
+        .sheet(item: $legalDocument) { document in
+            LegalSafariView(url: document.url)
+                .ignoresSafeArea()
         }
         .navigationDestination(isPresented: $showingAppearance) {
             AppearanceView(showsDone: false)
@@ -9088,18 +9144,19 @@ private struct SettingsValueRow: View {
     }
 }
 
-private struct SettingsLinkRow: View {
+private struct SettingsLegalRow: View {
     let title: String
-    let destination: URL
+    let document: LegalDocument
+    let onOpen: (LegalDocument) -> Void
 
     var body: some View {
-        Link(destination: destination) {
+        Button { onOpen(document) } label: {
             HStack(spacing: 8) {
                 Text(title)
                     .flowCueFont(13, relativeTo: .subheadline)
                     .foregroundStyle(FlowCueTheme.textPrimary)
                 Spacer(minLength: 8)
-                Image(systemName: "arrow.up.right")
+                Image(systemName: "chevron.right")
                     .font(.system(size: 11, weight: .semibold))
                     .foregroundStyle(FlowCueTheme.textSecondary.opacity(0.7))
             }
@@ -9107,6 +9164,7 @@ private struct SettingsLinkRow: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityHint("Opens inside FlowCue.")
     }
 }
 
@@ -9693,6 +9751,7 @@ private struct ArchiveView: View {
 private struct AboutView: View {
     let showOnboarding: () -> Void
     @Environment(\.dismiss) private var dismiss
+    @State private var legalDocument: LegalDocument?
 
     private var versionString: String {
         let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.1.0"
@@ -9728,9 +9787,9 @@ private struct AboutView: View {
                     .padding(.top, 14)
 
                 VStack(spacing: 0) {
-                    aboutLink("Privacy Policy", destination: FlowCueProduct.privacyURL)
+                    aboutLink("Privacy Policy", document: .privacy)
                     Rectangle().fill(FlowCueTheme.hairline).frame(height: 1)
-                    aboutLink("Terms of Use", destination: FlowCueProduct.termsURL)
+                    aboutLink("Terms of Use", document: .terms)
                     Rectangle().fill(FlowCueTheme.hairline).frame(height: 1)
                     NavigationLink {
                         FeedbackView()
@@ -9784,16 +9843,20 @@ private struct AboutView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(FlowCueTheme.canvas, for: .navigationBar)
         .toolbarBackground(.visible, for: .navigationBar)
+        .sheet(item: $legalDocument) { document in
+            LegalSafariView(url: document.url)
+                .ignoresSafeArea()
+        }
     }
 
-    private func aboutLink(_ title: String, destination: URL) -> some View {
-        Link(destination: destination) {
+    private func aboutLink(_ title: String, document: LegalDocument) -> some View {
+        Button { legalDocument = document } label: {
             HStack {
                 Text(title)
                     .flowCueFont(13, relativeTo: .subheadline)
                     .foregroundStyle(FlowCueTheme.textPrimary)
                 Spacer()
-                Image(systemName: "arrow.up.right")
+                Image(systemName: "chevron.right")
                     .font(.system(size: 11, weight: .semibold))
                     .foregroundStyle(FlowCueTheme.textSecondary.opacity(0.7))
             }
@@ -9801,6 +9864,7 @@ private struct AboutView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityHint("Opens inside FlowCue.")
     }
 }
 
@@ -10101,6 +10165,7 @@ private struct PaywallView: View {
     @State private var selectedID: String?
     @State private var purchasing = false
     @State private var showingAppearance = false
+    @State private var legalDocument: LegalDocument?
 
     private var monthly: Product? {
         subscription.products.first { $0.id == FlowCueProduct.monthly }
@@ -10297,8 +10362,8 @@ private struct PaywallView: View {
 
             HStack(spacing: 18) {
                 Button("Restore") { Task { await subscription.restore() } }
-                Link("Terms", destination: FlowCueProduct.termsURL)
-                Link("Privacy", destination: FlowCueProduct.privacyURL)
+                Button("Terms") { legalDocument = .terms }
+                Button("Privacy") { legalDocument = .privacy }
             }
             .flowCueFont(10.5, relativeTo: .caption2)
             .foregroundStyle(FlowCueTheme.textSecondary)
@@ -10306,6 +10371,10 @@ private struct PaywallView: View {
         .padding(.horizontal, 18)
         .padding(.top, 8)
         .padding(.bottom, 8)
+        .sheet(item: $legalDocument) { document in
+            LegalSafariView(url: document.url)
+                .ignoresSafeArea()
+        }
     }
 
     private var priceSelector: some View {
