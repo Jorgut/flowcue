@@ -102,13 +102,13 @@ private struct LocalPrivacyView: View {
                     .padding(.vertical, 16)
             }
             .background { FlowCueScreenBackground() }
-            .navigationTitle("Privacy Policy")
+            .navigationTitle(L10n.text("隐私政策"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbarBackground(FlowCueTheme.canvas, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }
+                    Button(L10n.text("完成")) { dismiss() }
                         .foregroundStyle(FlowCueTheme.accent)
                 }
             }
@@ -2206,9 +2206,9 @@ private struct FlowCueTabBar: View {
     }
 
     private let items: [Item] = [
-        Item(tab: .inbox, title: "Ideas", glyph: .spark, symbol: "sparkles"),
-        Item(tab: .agents, title: "Agents", glyph: .plane, symbol: "paperplane"),
-        Item(tab: .me, title: "Me", glyph: .face, symbol: "face.smiling")
+        Item(tab: .inbox, title: "想法", glyph: .spark, symbol: "sparkles"),
+        Item(tab: .agents, title: "Agent", glyph: .plane, symbol: "paperplane"),
+        Item(tab: .me, title: "我", glyph: .face, symbol: "face.smiling")
     ]
 
     var body: some View {
@@ -2239,7 +2239,7 @@ private struct FlowCueTabBar: View {
             VStack(spacing: 3) {
                 FlowCueGlyph(kind: item.glyph, ink: tint, smile: tint)
                     .frame(width: 16, height: 16)
-                Text(item.title)
+                Text(L10n.text(item.title))
                     .flowCueFont(9, relativeTo: .caption2, weight: .medium)
                     .tracking(0.54)
                     .foregroundStyle(tint)
@@ -2255,10 +2255,10 @@ private struct FlowCueTabBar: View {
             .dynamicTypeSize(.small ... .xxxLarge)
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(item.title)
+        .accessibilityLabel(L10n.text(item.title))
         .accessibilityAddTraits(isSelected ? [.isSelected] : [])
         .accessibilityShowsLargeContentViewer {
-            Label(item.title, systemImage: item.symbol)
+            Label(L10n.text(item.title), systemImage: item.symbol)
         }
     }
 }
@@ -8540,7 +8540,7 @@ private struct MeView: View {
 
     private var meHeader: some View {
         ZStack {
-            Text("Me")
+            Text(L10n.text("我"))
                 .flowCueFont(17, relativeTo: .headline, weight: .semibold)
                 .foregroundStyle(FlowCueTheme.textPrimary)
 
@@ -8556,7 +8556,7 @@ private struct MeView: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Settings")
+                .accessibilityLabel(L10n.text("设置"))
             }
         }
         .frame(maxWidth: .infinity)
@@ -8595,19 +8595,19 @@ private struct MeView: View {
             ),
             spacing: 8
         ) {
-            MeStatCard(value: activeIdeas.count, label: "IDEAS")
-            MeStatCard(value: queuedIdeas.count, label: "QUEUED")
-            MeStatCard(value: agentCount, label: "AGENTS")
-            MeStatCard(value: deviceCount, label: "DEVICES")
+            MeStatCard(value: activeIdeas.count, label: L10n.text("想法数"))
+            MeStatCard(value: queuedIdeas.count, label: L10n.text("排队数"))
+            MeStatCard(value: agentCount, label: L10n.text("Agent 数"))
+            MeStatCard(value: deviceCount, label: L10n.text("设备数"))
         }
     }
 
     private var settingsRows: some View {
         VStack(spacing: 0) {
-            MeSectionHeader(title: "CONNECTION")
+            MeSectionHeader(title: L10n.text("连接"))
 
             HStack(spacing: 8) {
-                Text("Sync to iCloud")
+                Text(L10n.text("同步到 iCloud"))
                     .flowCueFont(13, relativeTo: .subheadline)
                     .foregroundStyle(FlowCueTheme.textPrimary)
                 Spacer(minLength: 8)
@@ -8615,7 +8615,7 @@ private struct MeView: View {
                     .labelsHidden()
                     .tint(FlowCueTheme.accent)
                     .disabled(!syncController.isAvailable)
-                    .accessibilityLabel("Sync to iCloud")
+                    .accessibilityLabel(L10n.text("同步到 iCloud"))
             }
             .padding(.vertical, 8)
             .frame(minHeight: 48)
@@ -8629,17 +8629,17 @@ private struct MeView: View {
                     showingPairing = true
                 }
             } label: {
-                MeRowLabel(title: "Devices", value: deviceValue, valueColor: deviceValueColor)
+                MeRowLabel(title: L10n.text("设备"), value: deviceValue, valueColor: deviceValueColor)
             }
             .buttonStyle(.plain)
 
-            MeSectionHeader(title: "PREFERENCES")
+            MeSectionHeader(title: L10n.text("偏好"))
 
             Button {
                 showingAppearance = true
             } label: {
                 MeRowLabel(
-                    title: "Appearance",
+                    title: L10n.text("外观"),
                     value: FlowCueThemeCatalog.spec(for: themeID).name
                 )
             }
@@ -8651,18 +8651,18 @@ private struct MeView: View {
                 showingLanguage = true
             } label: {
                 MeRowLabel(
-                    title: "Language",
+                    title: L10n.text("语言"),
                     value: AppLanguage(rawValue: language)?.displayName ?? "English"
                 )
             }
             .buttonStyle(.plain)
 
-            MeSectionHeader(title: "LIBRARY")
+            MeSectionHeader(title: L10n.text("资料库"))
 
             NavigationLink {
                 ArchiveView(store: store, remoteController: remoteController)
             } label: {
-                MeRowLabel(title: "Archive")
+                MeRowLabel(title: L10n.text("归档"))
             }
             .buttonStyle(.plain)
 
@@ -8672,18 +8672,18 @@ private struct MeView: View {
                 TrashView(store: store, remoteController: remoteController)
             } label: {
                 MeRowLabel(
-                    title: "Trash",
+                    title: L10n.text("垃圾箱"),
                     value: store.trashedCaptures.isEmpty ? nil : "\(store.trashedCaptures.count)"
                 )
             }
             .buttonStyle(.plain)
 
-            MeSectionHeader(title: "ABOUT")
+            MeSectionHeader(title: L10n.text("关于"))
 
             NavigationLink {
                 AboutView(showOnboarding: showOnboarding)
             } label: {
-                MeRowLabel(title: "About", value: versionString)
+                MeRowLabel(title: L10n.text("关于"), value: versionString)
             }
             .buttonStyle(.plain)
         }
@@ -8865,19 +8865,19 @@ private struct SettingsView: View {
     }
 
     private var iCloudStatus: String {
-        FileManager.default.ubiquityIdentityToken == nil ? "Not signed in" : "Signed in"
+        FileManager.default.ubiquityIdentityToken == nil ? L10n.text("未登录") : L10n.text("已登录")
     }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
-                section("ACCOUNT") {
+                section(L10n.text("账户")) {
                     syncRow
                     syncStatus
                     divider
                     syncNowRow
                     divider
-                    SettingsValueRow(title: "iCloud account", value: iCloudStatus)
+                    SettingsValueRow(title: L10n.text("iCloud 账户"), value: iCloudStatus)
                 }
 
                 section("MAC") {
@@ -8885,7 +8885,7 @@ private struct SettingsView: View {
                         UIApplication.shared.open(FlowCueMacDownload.settingsURL)
                     } label: {
                         HStack(spacing: 8) {
-                            Text(L10n.language == .mandarin ? "Mac 版" : "Mac app")
+                            Text(L10n.text("Mac 应用"))
                                 .flowCueFont(13, relativeTo: .subheadline)
                                 .foregroundStyle(FlowCueTheme.textPrimary)
                             Spacer(minLength: 8)
@@ -8908,14 +8908,14 @@ private struct SettingsView: View {
                         .padding(.top, 6)
                 }
 
-                section("STORAGE") {
-                    SettingsValueRow(title: "Local data", value: dataSize)
+                section(L10n.text("存储")) {
+                    SettingsValueRow(title: L10n.text("本机数据"), value: dataSize)
                     divider
                     Button {
                         showingClearCache = true
                     } label: {
                         HStack(spacing: 8) {
-                            Text("Clear cache")
+                            Text(L10n.text("清除缓存"))
                                 .flowCueFont(13, relativeTo: .subheadline)
                                 .foregroundStyle(FlowCueTheme.textPrimary)
                             Spacer(minLength: 8)
@@ -8932,20 +8932,20 @@ private struct SettingsView: View {
                     .buttonStyle(.plain)
                 }
 
-                section("DEVICE") {
-                    SettingsValueRow(title: "Device name", value: UIDevice.current.name)
+                section(L10n.text("设备")) {
+                    SettingsValueRow(title: L10n.text("设备名称"), value: UIDevice.current.name)
                 }
 
-                section("DIAGNOSTICS") {
+                section(L10n.text("诊断")) {
                     Button {
                         copyDiagnostics()
                     } label: {
                         HStack(spacing: 8) {
-                            Text("Copy diagnostics")
+                            Text(L10n.text("复制诊断信息"))
                                 .flowCueFont(13, relativeTo: .subheadline)
                                 .foregroundStyle(FlowCueTheme.textPrimary)
                             Spacer(minLength: 8)
-                            Text("Local only")
+                            Text(L10n.text("仅保存在本机"))
                                 .flowCueFont(10, relativeTo: .caption2)
                                 .foregroundStyle(FlowCueTheme.textSecondary)
                             Image(systemName: "chevron.right")
@@ -8956,18 +8956,18 @@ private struct SettingsView: View {
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    Text("No account needed. Nothing is uploaded automatically.")
+                    Text(L10n.text("无需账户，不会自动上传。"))
                         .flowCueFont(10, relativeTo: .caption2)
                         .foregroundStyle(FlowCueTheme.textTertiary)
                         .padding(.top, 6)
                 }
 
-                section("ABOUT") {
-                    SettingsValueRow(title: "Version", value: versionString)
+                section(L10n.text("关于")) {
+                    SettingsValueRow(title: L10n.text("版本"), value: versionString)
                     divider
-                    SettingsLegalRow(title: "Privacy Policy", document: .privacy) { legalDocument = $0 }
+                    SettingsLegalRow(title: L10n.text("隐私政策"), document: .privacy) { legalDocument = $0 }
                     divider
-                    SettingsLegalRow(title: "Terms of Use", document: .terms) { legalDocument = $0 }
+                    SettingsLegalRow(title: L10n.text("使用条款"), document: .terms) { legalDocument = $0 }
                     divider
                     Button {
                         showingFeedback = true
@@ -8989,7 +8989,7 @@ private struct SettingsView: View {
             .padding(.bottom, 28)
         }
         .background { FlowCueScreenBackground() }
-        .navigationTitle("Settings")
+        .navigationTitle(L10n.text("设置"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(FlowCueTheme.canvas, for: .navigationBar)
         .toolbarBackground(.visible, for: .navigationBar)
@@ -9451,7 +9451,7 @@ private struct LanguageSheet: View {
                 .padding(.top, 8)
             }
             .background { FlowCueScreenBackground() }
-            .navigationTitle("Language")
+            .navigationTitle(L10n.text("语言"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbarBackground(FlowCueTheme.canvas, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
@@ -9820,7 +9820,7 @@ private struct AboutView: View {
                     .flowCueFont(22, relativeTo: .title2, weight: .semibold)
                     .foregroundStyle(FlowCueTheme.textPrimary)
                     .padding(.top, 16)
-                Text("Version \(versionString)")
+                Text("\(L10n.text("版本")) \(versionString)")
                     .flowCueFont(11, relativeTo: .caption2)
                     .foregroundStyle(FlowCueTheme.textSecondary)
                     .padding(.top, 4)
@@ -9831,15 +9831,15 @@ private struct AboutView: View {
                     .padding(.top, 14)
 
                 VStack(spacing: 0) {
-                    aboutLink("Privacy Policy", document: .privacy)
+                    aboutLink(L10n.text("隐私政策"), document: .privacy)
                     Rectangle().fill(FlowCueTheme.hairline).frame(height: 1)
-                    aboutLink("Terms of Use", document: .terms)
+                    aboutLink(L10n.text("使用条款"), document: .terms)
                     Rectangle().fill(FlowCueTheme.hairline).frame(height: 1)
                     NavigationLink {
                         FeedbackView()
                     } label: {
                         HStack {
-                            Text("Send feedback")
+                            Text(L10n.text("发送反馈"))
                                 .flowCueFont(13, relativeTo: .subheadline)
                                 .foregroundStyle(FlowCueTheme.textPrimary)
                             Spacer()
@@ -9857,7 +9857,7 @@ private struct AboutView: View {
                         showOnboarding()
                     } label: {
                         HStack {
-                            Text("Replay welcome")
+                            Text(L10n.text("重新播放欢迎页"))
                                 .flowCueFont(13, relativeTo: .subheadline)
                                 .foregroundStyle(FlowCueTheme.textPrimary)
                             Spacer()
@@ -9883,7 +9883,7 @@ private struct AboutView: View {
             .padding(.bottom, 28)
         }
         .background { FlowCueScreenBackground() }
-        .navigationTitle("About")
+        .navigationTitle(L10n.text("关于"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(FlowCueTheme.canvas, for: .navigationBar)
         .toolbarBackground(.visible, for: .navigationBar)
